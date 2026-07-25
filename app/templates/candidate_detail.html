@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}{{ evaluation.candidate_name }} - AI Candidate Scorecard{% endblock %}
+{% block page_title %}Candidate Scorecard & AI Explanation{% endblock %}
+{% block page_subtitle %}Job Role: {{ job.title }}{% endblock %}
+
+{% block content %}
+<!-- Back to Dashboard Navigation -->
+<div class="mb-4">
+    <a href="{{ url_for('main.dashboard', job_id=job.id) }}" class="btn btn-secondary btn-sm">
+        <i class="fa-solid fa-arrow-left"></i> Back to Leaderboard
+    </a>
+</div>
+
+<!-- Candidate Profile Banner -->
+<div class="candidate-banner glass-panel">
+    <div class="banner-avatar">
+        {{ evaluation.candidate_name[0]|upper }}
+    </div>
+    
+    <div class="banner-info">
+        <div class="banner-title-row">
+            <h2>{{ evaluation.candidate_name }}</h2>
+            <span class="badge badge-rec 
+                {% if evaluation.hiring_recommendation == 'Strong Hire' %}badge-strong-hire
+                {% elif evaluation.hiring_recommendation == 'Hire' %}badge-hire
+                {% elif evaluation.hiring_recommendation == 'Consider' %}badge-consider
+                {% else %}badge-reject{% endif %}">
+                <i class="fa-solid 
+                    {% if evaluation.hiring_recommendation == 'Strong Hire' %}fa-star
+                    {% elif evaluation.hiring_recommendation == 'Hire' %}fa-check
+                    {% elif evaluation.hiring_recommendation == 'Consider' %}fa-pause
+                    {% else %}fa-xmark{% endif %}"></i>
+                {{ evaluation.hiring_recommendation }}
+            </span>
+        </div>
+        
+        <div class="banner-contacts">
+            {% if evaluation.email %}<span class="contact-item"><i class="fa-solid fa-envelope"></i> {{ evaluation.email }}</span>{% endif %}
+            {% if evaluation.phone %}<span class="contact-item"><i class="fa-solid fa-phone"></i> {{ evaluation.phone }}</span>{% endif %}
+            {% if evaluation.linkedin %}<a href="{{ evaluation.linkedin }}" target="_blank" class="contact-link"><i class="fa-brands fa-linkedin"></i> LinkedIn</a>{% endif %}
+            {% if evaluation.github %}<a href="{{ evaluation.github }}" target="_blank" class="contact-link"><i class="fa-brands fa-github"></i> GitHub</a>{% endif %}
+            <span class="contact-item"><i class="fa-solid fa-file"></i> {{ evaluation.filename }}</span>
+        </div>
+    </div>
+
+    <div class="banner-score-ring">
+        <div class="score-circle-outer">
+            <span class="score-ring-value">{{ "%.1f"|format(evaluation.overall_score) }}%</span>
+            <span class="score-ring-label">Overall Match</span>
+        </div>
+    </div>
+</div>
+
+<!-- Breakdown Score Cards Grid -->
+<div class="score-cards-grid">
+    <div class="score-card glass-panel">
+        <div class="score-header">
+            <i class="fa-solid fa-brain text-indigo"></i>
+            <span>Semantic Similarity</span>
+        </div>
+        <div class="score-body">
+            <div class="score-num">{{ "%.1f"|format(evaluation.semantic_score) }}%</div>
+            <div class="progress-bar-wrap">
+                <div class="progress-bar-fill bg-indigo" style="width: {{ evaluation.semantic_score }}%;"></div>
+            </div>
+            <p class="score-desc">Cosine similarity of resume text vs job description embeddings.</p>
+        </div>
+    </div>
+
+    <div class="score-card glass-panel">
+        <div class="score-header">
+            <i class="fa-solid fa-code text-emerald"></i>
+            <span>Skill Match Score</span>
+        </div>
+        <div class="score-body">
+            <div class="score-num">{{ "%.1f"|format(evaluation.skill_score) }}%</div>
+            <div class="progress-bar-wrap">
+                <div class="progress-bar-fill bg-emerald" style="width: {{ evaluation.skill_score }}%;"></div>
+            </div>
+            <p class="score-desc">Matches {{ evaluation.matched_skills|length }} out of {{ (evaluation.matched_skills|length + evaluation.missing_skills|length) }} required skills.</p>
+        </div>
+    </div>
+
+    <div class="score-card glass-panel">
+        <div class="score-header">
+            <i class="fa-solid fa-user-gear text-purple"></i>
+            <span>Experience Score</span>
+        </div>
+        <div class="score-body">
+            <div class="score-num">{{ evaluation.experience_years }} Yrs</div>
+            <div class="progress-bar-wrap">
+                <div class="progress-bar-fill bg-purple" style="width: {{ evaluation.experience_score }}%;"></div>
+            </div>
+            <p class="score-desc">Job requirement: {{ job.min_experience }} years minimum experience.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Two-Column Analysis Section -->
+<div class="detail-two-col">
+    <!-- Skill Alignment Breakdown -->
+    <div class="analysis-box glass-panel">
+        <h3><i class="fa-solid fa-list-check text-emerald"></i> Detailed Skill Breakdown</h3>
+        
+        <div class="skill-category">
+            <h4><i class="fa-solid fa-circle-check text-emerald"></i> Matched Skills ({{ evaluation.matched_skills|length }})</h4>
+            <div class="tags-wrapper">
+                {% for skill in evaluation.matched_skills %}
+                    <span class="skill-tag tag-matched"><i class="fa-solid fa-check"></i> {{ skill }}</span>
+                {% else %}
+                    <span class="text-muted">No exact skill matches identified.</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="skill-category">
+            <h4><i class="fa-solid fa-triangle-exclamation text-rose"></i> Missing Required Skills ({{ evaluation.missing_skills|length }})</h4>
+            <div class="tags-wrapper">
+                {% for skill in evaluation.missing_skills %}
+                    <span class="skill-tag tag-missing"><i class="fa-solid fa-xmark"></i> {{ skill }}</span>
+                {% else %}
+                    <span class="tag-all-matched"><i class="fa-solid fa-trophy"></i> None! Candidate meets all required skills.</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="skill-category">
+            <h4><i class="fa-solid fa-circle-plus text-indigo"></i> Additional Skills ({{ evaluation.extra_skills|length }})</h4>
+            <div class="tags-wrapper">
+                {% for skill in evaluation.extra_skills[:12] %}
+                    <span class="skill-tag tag-extra"><i class="fa-solid fa-plus"></i> {{ skill }}</span>
+                {% else %}
+                    <span class="text-muted">No extra skills detected.</span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Strengths, Weaknesses & AI Executive Summary -->
+    <div class="analysis-box glass-panel">
+        <h3><i class="fa-solid fa-robot text-purple"></i> AI Insights & Executive Explanation</h3>
+
+        <div class="explanation-box">
+            <i class="fa-solid fa-quote-left text-purple quote-icon"></i>
+            <p class="explanation-text">{{ evaluation.explanation_summary }}</p>
+        </div>
+
+        <div class="strengths-weaknesses-grid">
+            <div class="sw-col">
+                <h4 class="text-emerald"><i class="fa-solid fa-thumbs-up"></i> Key Strengths</h4>
+                <ul class="sw-list">
+                    {% for strength in evaluation.strengths %}
+                        <li><i class="fa-solid fa-check-circle text-emerald"></i> {{ strength }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="sw-col">
+                <h4 class="text-amber"><i class="fa-solid fa-circle-exclamation"></i> Gaps & Weaknesses</h4>
+                <ul class="sw-list">
+                    {% for weakness in evaluation.weaknesses %}
+                        <li><i class="fa-solid fa-exclamation-triangle text-amber"></i> {{ weakness }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Candidate Profile Extras -->
+        <div class="candidate-extras mt-4">
+            <h4><i class="fa-solid fa-graduation-cap text-indigo"></i> Education & Certifications</h4>
+            <div class="extras-tags">
+                {% for edu in evaluation.education_info %}
+                    <span class="extra-badge"><i class="fa-solid fa-user-graduate"></i> {{ edu }}</span>
+                {% endfor %}
+                {% for cert in evaluation.certifications %}
+                    <span class="extra-badge badge-cert"><i class="fa-solid fa-certificate"></i> {{ cert }}</span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

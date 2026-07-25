@@ -1,0 +1,35 @@
+Alex Morgan
+alex.morgan@email.com | (555) 234-5678 | San Francisco, CA
+LinkedIn: linkedin.com/in/alexmorgan-dev | GitHub: github.com/alexmorgan-dev
+
+PROFESSIONAL SUMMARY
+Senior Software Engineer with over 6 years of experience building high-scale Python web applications, distributed microservices, and AI integrations. Proficient in Flask, FastAPI, React, PostgreSQL, Docker, and AWS cloud architecture. Proven track record in optimizing backend performance and establishing robust CI/CD pipelines.
+
+CORE COMPETENCIES & SKILLS
+- Programming Languages: Python, JavaScript, TypeScript, SQL, HTML, CSS
+- Web Frameworks: Flask, Django, FastAPI, React, Vue.js, Node.js
+- Cloud & DevOps: AWS (EC2, S3, ECS, Lambda), Docker, Kubernetes, Terraform, GitHub Actions, CI/CD, Linux
+- Databases: PostgreSQL, SQLite, Redis, MongoDB, SQLAlchemy
+- Machine Learning & AI: Natural Language Processing (NLP), Scikit-Learn, PyTorch, Transformers, SpaCy
+- Methodologies: Agile, Scrum, REST API Design, Unit Testing, Pytest, Git
+
+PROFESSIONAL EXPERIENCE
+
+Senior Backend Engineer | CloudScale Tech | 2022 - Present (4 years)
+- Designed and maintained high-throughput microservices handling 2M+ daily requests using Python and Flask.
+- Integrated NLP vector embedding pipelines using SentenceTransformers and Scikit-learn for intelligent content recommendation.
+- Architected PostgreSQL database schemas and optimized SQLAlchemy queries, reducing API latency by 45%.
+- Implemented automated CI/CD deployment pipelines using Docker, AWS ECS, and Terraform.
+
+Software Engineer | NextGen Solutions | 2019 - 2022 (3 years)
+- Developed responsive web dashboards using React, TypeScript, and CSS3.
+- Built RESTful web APIs in Django and FastAPI with comprehensive pytest coverage (92%).
+- Migrated legacy monolithic services into containerized Docker applications on AWS.
+
+EDUCATION
+Master of Science in Computer Science | Stanford University (2019)
+Bachelor of Science in Computer Engineering | UC Berkeley (2017)
+
+CERTIFICATIONS
+- AWS Certified Solutions Architect – Associate
+- Certified Kubernetes Administrator (CKA)

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI Resume Screener & Candidate Ranker{% endblock %}</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body class="dark-theme">
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand-logo">
+                <div class="logo-icon"><i class="fa-solid fa-brain-circuit"></i></div>
+                <div class="logo-text">
+                    <span class="brand-title">ResuMatch <span class="badge-ai">AI Pro</span></span>
+                    <span class="brand-subtitle">Intelligent Candidate Ranker</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('main.dashboard') }}" class="nav-item {% if request.endpoint == 'main.dashboard' %}active{% endif %}">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="{{ url_for('jobs.manage') }}" class="nav-item {% if request.endpoint == 'jobs.manage' %}active{% endif %}">
+                    <i class="fa-solid fa-briefcase"></i>
+                    <span>Job Postings</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="engine-badge">
+                    <i class="fa-solid fa-bolt text-emerald"></i>
+                    <div>
+                        <span class="engine-title">NLP Matching Engine</span>
+                        <span class="engine-status">SentenceTransformer + TF-IDF</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-wrapper">
+            <!-- Header Navbar -->
+            <header class="app-header">
+                <div class="header-title">
+                    <h1>{% block page_title %}Candidate Screening Dashboard{% endblock %}</h1>
+                    <p class="header-subtitle">{% block page_subtitle %}Evaluate resumes against job descriptions with explainable AI scoring.{% endblock %}</p>
+                </div>
+                
+                <div class="header-actions">
+                    <a href="{{ url_for('jobs.manage') }}" class="btn btn-primary">
+                        <i class="fa-solid fa-plus"></i> New Job / Upload Resumes
+                    </a>
+                </div>
+            </header>
+
+            <!-- Flash Notifications -->
+            <div class="toast-container" id="toastContainer">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="toast toast-{{ category }}">
+                                <i class="fa-solid {% if category == 'success' %}fa-circle-check{% elif category == 'warning' %}fa-triangle-exclamation{% else %}fa-circle-info{% endif %}"></i>
+                                <span>{{ message }}</span>
+                                <button onclick="this.parentElement.remove()" class="toast-close">&times;</button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+            </div>
+
+            <!-- Page Content -->
+            <div class="content-body">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <!-- Main JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

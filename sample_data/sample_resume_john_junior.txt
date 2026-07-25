@@ -1,0 +1,17 @@
+John Doe
+john.doe@email.com | (555) 111-2222
+GitHub: github.com/johndoe-dev
+
+OBJECTIVE
+Motivated Junior Web Developer looking for an entry-level position. 1 year of experience with basic HTML, CSS, JavaScript, and Python.
+
+TECHNICAL SKILLS
+HTML, CSS, JavaScript, Python, SQLite, Git
+
+EXPERIENCE
+Junior Web Developer Intern | Local Web Shop | 2023 - 2024 (1 year)
+- Created static HTML/CSS web pages for local business clients.
+- Assisted in writing basic Python scripts for file processing.
+
+EDUCATION
+Bachelor of Science in Information Technology | State College (2023)

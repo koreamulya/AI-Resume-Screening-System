@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | ResuMatch AI{% endblock %}
+{% block page_title %}Candidate Leaderboard{% endblock %}
+{% block page_subtitle %}Job Role: {{ active_job.title }} ({{ active_job.department }}){% endblock %}
+
+{% block content %}
+<!-- Job Selector & Quick Upload Header Bar -->
+<div class="job-selector-card glass-panel">
+    <div class="job-selector-info">
+        <label for="jobSelect"><i class="fa-solid fa-briefcase text-purple"></i> Active Job Position:</label>
+        <select id="jobSelect" class="form-select" onchange="window.location.href='?job_id=' + this.value">
+            {% for job in jobs %}
+                <option value="{{ job.id }}" {% if job.id == active_job.id %}selected{% endif %}>
+                    {{ job.title }} ({{ job.evaluations|length }} candidates)
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    
+    <div class="job-meta-tags">
+        <span class="meta-pill"><i class="fa-solid fa-clock-rotate-left"></i> Min Exp: {{ active_job.min_experience }} yrs</span>
+        <span class="meta-pill"><i class="fa-solid fa-graduation-cap"></i> {{ active_job.education_level }}</span>
+        <span class="meta-pill"><i class="fa-solid fa-layer-group"></i> {{ active_job.required_skills|length }} Required Skills</span>
+    </div>
+
+    <button type="button" class="btn btn-emerald" onclick="openUploadModal()">
+        <i class="fa-solid fa-cloud-arrow-up"></i> Upload Resumes for this Job
+    </button>
+</div>
+
+<!-- KPI Metrics Grid -->
+<div class="metrics-grid">
+    <div class="metric-card glass-panel">
+        <div class="metric-icon icon-blue"><i class="fa-solid fa-users"></i></div>
+        <div class="metric-data">
+            <span class="metric-value">{{ total_candidates }}</span>
+            <span class="metric-label">Total Applicants</span>
+        </div>
+    </div>
+
+    <div class="metric-card glass-panel">
+        <div class="metric-icon icon-emerald"><i class="fa-solid fa-user-check"></i></div>
+        <div class="metric-data">
+            <span class="metric-value">{{ strong_hires }}</span>
+            <span class="metric-label">Strong Hires (80%+)</span>
+        </div>
+    </div>
+
+    <div class="metric-card glass-panel">
+        <div class="metric-icon icon-teal"><i class="fa-solid fa-thumbs-up"></i></div>
+        <div class="metric-data">
+            <span class="metric-value">{{ hires }}</span>
+            <span class="metric-label">Qualified (65% - 79%)</span>
+        </div>
+    </div>
+
+    <div class="metric-card glass-panel">
+        <div class="metric-icon icon-purple"><i class="fa-solid fa-chart-line"></i></div>
+        <div class="metric-data">
+            <span class="metric-value">{{ avg_score }}%</span>
+            <span class="metric-label">Average Match Score</span>
+        </div>
+    </div>
+</div>
+
+<!-- Analytics Charts Section -->
+<div class="analytics-grid">
+    <div class="chart-card glass-panel">
+        <div class="chart-header">
+            <h3><i class="fa-solid fa-chart-pie text-indigo"></i> Hiring Recommendation Breakdown</h3>
+        </div>
+        <div class="chart-container">
+            <canvas id="recommendationChart"></canvas>
+        </div>
+    </div>
+
+    <div class="chart-card glass-panel">
+        <div class="chart-header">
+            <h3><i class="fa-solid fa-chart-bar text-emerald"></i> Top Candidates Score Comparison</h3>
+        </div>
+        <div class="chart-container">
+            <canvas id="scoresComparisonChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Leaderboard Controls & Filters -->
+<div class="leaderboard-section glass-panel">
+    <div class="leaderboard-header">
+        <div class="table-title">
+            <h2><i class="fa-solid fa-trophy text-amber"></i> Ranked Candidates Leaderboard</h2>
+            <span class="subtitle">Evaluated using NLP Sentence Embeddings & Skill Intersection</span>
+        </div>
+
+        <div class="table-controls">
+            <!-- Search input -->
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="candidateSearch" placeholder="Search candidate, skill, email..." onkeyup="filterLeaderboard()">
+            </div>
+
+            <!-- Recommendation Filter -->
+            <select id="filterRecommendation" class="form-select" onchange="filterLeaderboard()">
+                <option value="ALL">All Recommendations</option>
+                <option value="Strong Hire">Strong Hire</option>
+                <option value="Hire">Hire</option>
+                <option value="Consider">Consider</option>
+                <option value="Reject">Reject</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Leaderboard Table -->
+    <div class="table-responsive">
+        <table class="leaderboard-table" id="leaderboardTable">
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Candidate</th>
+                    <th>Overall Match</th>
+                    <th>Semantic Score</th>
+                    <th>Skill Score</th>
+                    <th>Experience</th>
+                    <th>Recommendation</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if evaluations %}
+                    {% for eval in evaluations %}
+                        <tr class="candidate-row" data-name="{{ eval.candidate_name|lower }}" data-skills="{{ eval.parsed_skills|join(' ')|lower }}" data-rec="{{ eval.hiring_recommendation }}">
+                            <td class="rank-cell">
+                                <span class="rank-number rank-{{ loop.index }}">#{{ loop.index }}</span>
+                            </td>
+                            <td class="candidate-info-cell">
+                                <div class="candidate-avatar">
+                                    {{ eval.candidate_name[0]|upper }}
+                                </div>
+                                <div class="candidate-meta">
+                                    <a href="{{ url_for('main.candidate_detail', eval_id=eval.id) }}" class="candidate-name">
+                                        {{ eval.candidate_name }}
+                                    </a>
+                                    <span class="candidate-email">{{ eval.email or eval.filename }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="score-pill-box">
+                                    <div class="progress-bar-wrap">
+                                        <div class="progress-bar-fill 
+                                            {% if eval.overall_score >= 80 %}bg-emerald
+                                            {% elif eval.overall_score >= 65 %}bg-teal
+                                            {% elif eval.overall_score >= 50 %}bg-amber
+                                            {% else %}bg-rose{% endif %}"
+                                            style="width: {{ eval.overall_score }}%;"></div>
+                                    </div>
+                                    <span class="score-number">{{ "%.1f"|format(eval.overall_score) }}%</span>
+                                </div>
+                            </td>
+                            <td class="score-sub">{{ "%.1f"|format(eval.semantic_score) }}%</td>
+                            <td class="score-sub">{{ "%.1f"|format(eval.skill_score) }}%</td>
+                            <td class="score-sub">{{ eval.experience_years }} yrs</td>
+                            <td>
+                                <span class="badge badge-rec 
+                                    {% if eval.hiring_recommendation == 'Strong Hire' %}badge-strong-hire
+                                    {% elif eval.hiring_recommendation == 'Hire' %}badge-hire
+                                    {% elif eval.hiring_recommendation == 'Consider' %}badge-consider
+                                    {% else %}badge-reject{% endif %}">
+                                    <i class="fa-solid 
+                                        {% if eval.hiring_recommendation == 'Strong Hire' %}fa-star
+                                        {% elif eval.hiring_recommendation == 'Hire' %}fa-check
+                                        {% elif eval.hiring_recommendation == 'Consider' %}fa-pause
+                                        {% else %}fa-xmark{% endif %}"></i>
+                                    {{ eval.hiring_recommendation }}
+                                </span>
+                            </td>
+                            <td class="actions-cell">
+                                <a href="{{ url_for('main.candidate_detail', eval_id=eval.id) }}" class="btn-icon btn-icon-primary" title="View Deep Analysis">
+                                    <i class="fa-solid fa-eye"></i>
+                                </a>
+                                <button onclick="deleteCandidate({{ eval.id }}, '{{ eval.candidate_name }}')" class="btn-icon btn-icon-danger" title="Delete Candidate">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="8" class="empty-table">
+                            <div class="empty-state">
+                                <i class="fa-solid fa-folder-open empty-icon"></i>
+                                <h3>No Resumes Evaluated Yet</h3>
+                                <p>Upload PDF or DOCX resumes to start screening candidates for this job position.</p>
+                                <button class="btn btn-emerald" onclick="openUploadModal()">
+                                    <i class="fa-solid fa-upload"></i> Batch Upload Resumes
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Resume Upload Modal -->
+<div class="modal" id="uploadModal">
+    <div class="modal-content glass-panel">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-cloud-arrow-up text-emerald"></i> Batch Upload Resumes</h3>
+            <button class="modal-close" onclick="closeUploadModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p class="modal-desc">Select PDF or DOCX resume files to screen against <strong>{{ active_job.title }}</strong>.</p>
+            
+            <form id="batchUploadForm" enctype="multipart/form-data">
+                <input type="hidden" name="job_id" value="{{ active_job.id }}">
+                
+                <div class="dropzone" id="dropzone" onclick="document.getElementById('resumesInput').click()">
+                    <i class="fa-solid fa-file-pdf dropzone-icon"></i>
+                    <p class="dropzone-text">Drag & Drop resumes here or <span>Browse Files</span></p>
+                    <span class="dropzone-hint">Supports PDF, DOCX, DOC, TXT (Max 16MB per file)</span>
+                    <input type="file" id="resumesInput" name="resumes" multiple accept=".pdf,.docx,.doc,.txt" style="display:none;" onchange="handleFileSelect(this.files)">
+                </div>
+
+                <div id="fileListContainer" class="selected-files-list"></div>
+
+                <div class="progress-container" id="uploadProgress" style="display: none;">
+                    <div class="progress-bar-wrap">
+                        <div class="progress-bar-fill bg-indigo" id="uploadProgressBar" style="width: 0%;"></div>
+                    </div>
+                    <span class="progress-text" id="uploadStatusText">Analyzing resumes with NLP...</span>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeUploadModal()">Cancel</button>
+                    <button type="submit" class="btn btn-emerald" id="submitUploadBtn">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Start AI Evaluation
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+<script>
+    // Initialize Dashboard Charts with backend data
+    const chartData = {
+        strongHires: {{ strong_hires }},
+        hires: {{ hires }},
+        consider: {{ evaluations|selectattr("hiring_recommendation", "equalto", "Consider")|list|length }},
+        reject: {{ evaluations|selectattr("hiring_recommendation", "equalto", "Reject")|list|length }},
+        candidates: [
+            {% for e in evaluations[:6] %}
+                {
+                    name: "{{ e.candidate_name }}",
+                    overall: {{ e.overall_score }},
+                    semantic: {{ e.semantic_score }},
+                    skill: {{ e.skill_score }}
+                }{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ]
+    };
+    initDashboardCharts(chartData);
+</script>
+{% endblock %}

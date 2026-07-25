@@ -1,0 +1,25 @@
+Sarah Chen
+sarah.chen@ai-domain.org | (555) 987-6543 | Boston, MA
+LinkedIn: linkedin.com/in/sarahchen-ds | GitHub: github.com/sarahchen-ai
+
+SUMMARY
+Lead Data Scientist and Machine Learning Specialist with 5 years of experience deploying machine learning models, NLP search algorithms, and predictive analytics. Highly skilled in Python, Scikit-learn, TensorFlow, PyTorch, Pandas, and SQL.
+
+SKILLS
+- AI / ML: Machine Learning, Deep Learning, Natural Language Processing (NLP), Computer Vision, Scikit-Learn, TensorFlow, PyTorch, HuggingFace, Transformers, SpaCy, NLTK
+- Languages & Tools: Python, R, SQL, Pandas, NumPy, SciPy, Matplotlib, Seaborn, Tableau, Git
+- Web & Cloud: Flask, FastAPI, AWS, Docker, PostgreSQL, REST API
+
+EXPERIENCE
+Senior Data Scientist | AI Innovations Inc. | 2021 - Present (3 years)
+- Built NLP sentiment analysis models using Transformers and SpaCy achieving 94% accuracy.
+- Deployed machine learning microservices using Flask and Docker on AWS Sagemaker.
+- Processed multi-terabyte datasets using Pandas, NumPy, and SQL.
+
+Data Analyst | Analytics Lab | 2019 - 2021 (2 years)
+- Created executive dashboards in Tableau and Power BI.
+- Developed automated data cleaning and feature engineering pipelines in Python.
+
+EDUCATION
+PhD in Data Science & Machine Learning | MIT (2019)
+Bachelor of Science in Statistics | Harvard University (2015)

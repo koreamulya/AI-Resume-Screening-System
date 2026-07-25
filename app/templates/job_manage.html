@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Job Postings | ResuMatch AI{% endblock %}
+{% block page_title %}Job Posting Management{% endblock %}
+{% block page_subtitle %}Create, edit, or upload job descriptions to screen candidates against.{% endblock %}
+
+{% block content %}
+<div class="job-manage-grid">
+    <!-- Form to Create New Job Posting -->
+    <div class="glass-panel form-card">
+        <div class="card-header">
+            <h3><i class="fa-solid fa-plus-circle text-emerald"></i> Create New Job Posting</h3>
+        </div>
+        
+        <form action="{{ url_for('jobs.manage') }}" method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="title">Job Title <span class="text-rose">*</span></label>
+                <input type="text" id="title" name="title" class="form-control" placeholder="e.g. Senior Python / ML Engineer" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="department">Department</label>
+                    <input type="text" id="department" name="department" class="form-control" placeholder="e.g. Engineering / Data Science" value="Engineering">
+                </div>
+
+                <div class="form-group">
+                    <label for="min_experience">Min Experience (Years)</label>
+                    <input type="number" step="0.5" id="min_experience" name="min_experience" class="form-control" value="3.0">
+                </div>
+
+                <div class="form-group">
+                    <label for="education_level">Required Degree</label>
+                    <select id="education_level" name="education_level" class="form-select">
+                        <option value="Bachelor's" selected>Bachelor's</option>
+                        <option value="Master's">Master's</option>
+                        <option value="PhD">PhD</option>
+                        <option value="Any">Any / Not Specified</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Job Description & Skill Requirements <span class="text-rose">*</span></label>
+                <textarea id="description" name="description" rows="6" class="form-control" placeholder="Paste full job description, role requirements, core technologies, and responsibilities..." required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="jd_file">Or Upload Job Description Document (PDF/DOCX/TXT)</label>
+                <input type="file" id="jd_file" name="jd_file" accept=".pdf,.docx,.txt" class="form-control-file">
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-emerald btn-lg">
+                    <i class="fa-solid fa-floppy-disk"></i> Save Job & Screen Candidates
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Active Job Postings List -->
+    <div class="glass-panel list-card">
+        <div class="card-header">
+            <h3><i class="fa-solid fa-briefcase text-indigo"></i> Existing Job Positions ({{ jobs|length }})</h3>
+        </div>
+
+        <div class="jobs-list">
+            {% for job in jobs %}
+                <div class="job-list-item glass-panel">
+                    <div class="job-item-header">
+                        <h4>{{ job.title }}</h4>
+                        <span class="badge badge-dept">{{ job.department }}</span>
+                    </div>
+
+                    <p class="job-item-desc">{{ job.description[:140] }}...</p>
+
+                    <div class="job-item-tags">
+                        {% for skill in job.required_skills[:6] %}
+                            <span class="skill-tag tag-matched">{{ skill }}</span>
+                        {% endfor %}
+                        {% if job.required_skills|length > 6 %}
+                            <span class="skill-tag tag-extra">+{{ job.required_skills|length - 6 }} more</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="job-item-footer">
+                        <span class="cand-count"><i class="fa-solid fa-users text-purple"></i> {{ job.evaluations|length }} Candidates</span>
+                        <div class="job-item-actions">
+                            <a href="{{ url_for('main.dashboard', job_id=job.id) }}" class="btn btn-primary btn-sm">
+                                <i class="fa-solid fa-chart-line"></i> View Leaderboard
+                            </a>
+                            <form action="{{ url_for('jobs.delete_job', job_id=job.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this job and all candidate rankings?');">
+                                <button type="submit" class="btn btn-danger btn-sm btn-icon">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <p>No job positions created yet.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

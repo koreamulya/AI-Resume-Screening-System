@@ -1,0 +1,28 @@
+Senior Full-Stack Python Engineer
+
+Department: Engineering
+Location: Remote / New York
+Experience Required: 5+ years
+
+Job Overview:
+We are seeking an exceptionally talented Senior Full-Stack Python Engineer to lead the design and implementation of cloud-native web applications and AI-driven platforms. You will collaborate closely with product managers, data science teams, and frontend engineers to build high-performance microservices.
+
+Core Responsibilities:
+- Design, build, and maintain production RESTful APIs using Python, Flask, or FastAPI.
+- Develop responsive web user interfaces using modern JavaScript frameworks (React or Vue.js).
+- Architect relational database schemas using PostgreSQL and SQLAlchemy.
+- Containerize applications using Docker and deploy to AWS infrastructure (ECS, EKS, Lambda).
+- Implement CI/CD pipelines using GitHub Actions or GitLab CI.
+- Enforce clean code standards, unit testing with pytest, and conduct peer code reviews.
+- Integrate NLP models, vector embeddings, and machine learning components.
+
+Required Technical Skills:
+- Python, Flask, Django, FastAPI
+- JavaScript, React, Vue.js, HTML5, CSS3
+- SQL, PostgreSQL, SQLAlchemy, Redis
+- Docker, Kubernetes, AWS, Terraform, CI/CD
+- Git, Unit Testing, Pytest, REST API, System Design
+- Natural Language Processing (NLP), Machine Learning, Scikit-learn
+
+Education:
+- Bachelor's degree in Computer Science, Software Engineering, or related technical field.
